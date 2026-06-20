@@ -24,22 +24,23 @@ public class AutoPilot : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F))
-        {
+        //if (Input.GetKeyDown(KeyCode.F))
+        //{
 
-            if (shipController != null)
-            {
-                shipController.IsAutoPilotActive =
-                    AutoFollow;
-            }
+        //    if (shipController != null)
+        //    {
+        //        shipController.IsAutoPilotActive =
+        //            AutoFollow;
+        //    }
 
-            AutoFollow = !AutoFollow;
+        //    AutoFollow = !AutoFollow;
 
-            Debug.Log(
-                "Auto Follow: " +
-                AutoFollow);
-        }
+        //    Debug.Log(
+        //        "Auto Follow: " +
+        //        AutoFollow);
+        //}
 
+        AutoFollow = true;
         if (!AutoFollow)
             return;
 

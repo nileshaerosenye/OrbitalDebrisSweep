@@ -54,6 +54,15 @@ public partial struct DebrisSpawnSystem : ISystem
                     {
                         Id = i
                     });
+
+                ecb.AddComponent(
+                    debris,
+                    new DebrisHealth
+                    {
+                        Value = 100f
+                    });
+
+
             }
 
             ecb.DestroyEntity(

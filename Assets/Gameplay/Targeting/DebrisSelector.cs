@@ -10,9 +10,9 @@ public class DebrisSelector : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.Tab))
         {
-            DebrisSelectionHelper
-                .SelectNearest(
-                    transform.position);
+            DebrisSelectionHelper.SelectNearest(
+                transform.position,
+                transform.forward);
         }
     }
 
