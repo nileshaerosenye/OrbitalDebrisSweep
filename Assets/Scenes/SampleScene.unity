@@ -402,11 +402,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 330585543}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 07469bfdf1098e9478bc41e18d53da1b, type: 3}
+  m_Script: {fileID: 11500000, guid: 43634964c5d017a4fa73c017ee84bf5a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
-  target: {fileID: 1201122589}
-  offset: {x: 0, y: 5, z: -10}
+  m_EditorClassIdentifier: Assembly-CSharp::LockOnCamera
+  ship: {fileID: 1201122589}
+  followDistance: 12
+  height: 3
+  positionSmooth: 5
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -957,6 +959,7 @@ GameObject:
   - component: {fileID: 1201122591}
   - component: {fileID: 1201122592}
   - component: {fileID: 1201122593}
+  - component: {fileID: 1201122594}
   m_Layer: 0
   m_Name: PlayerShip
   m_TagString: Untagged
@@ -1072,6 +1075,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShipController
   moveSpeed: 20
   rotateSpeed: 80
+  IsAutoPilotActive: 0
 --- !u!114 &1201122591
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1109,6 +1113,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 495626a596e981e44af4614a4f1df56b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipTracker
+--- !u!114 &1201122594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201122585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fab8b3ea2eb4f94b980dd662be5d771, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoPilot
+  AutoFollow: 0
+  followDistance: 3
+  moveSmoothness: 3
+  rotationSpeed: 5
 --- !u!1 &1626604253
 GameObject:
   m_ObjectHideFlags: 0
