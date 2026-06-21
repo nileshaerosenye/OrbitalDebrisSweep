@@ -146,6 +146,10 @@ public static class DebrisSelectionHelper
         DebrisTracker.SelectedDistance =
             closestDistance;
 
+        DebrisTracker.HasTarget =
+            closestEntity != Entity.Null;
+
+
         if (closestEntity != Entity.Null)
         {
             Debug.Log(

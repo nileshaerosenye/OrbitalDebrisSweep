@@ -8,6 +8,8 @@ public class LaserBeam : MonoBehaviour
 
     private LineRenderer line;
 
+    private float laserTimer;
+
     void Start()
     {
         line =
@@ -22,24 +24,39 @@ public class LaserBeam : MonoBehaviour
         line.endWidth = 0.05f;
 
         line.useWorldSpace = true;
-
-        line.material = new Material( Shader.Find("Sprites/Default"));
     }
 
     void Update()
     {
-        if (DebrisTracker.SelectedEntity ==
-            Entity.Null)
+        //
+        // Hide beam after timer expires
+        //
+        if (line.enabled)
         {
-            line.enabled = false;
-            return;
+            laserTimer -=
+                Time.deltaTime;
+
+            if (laserTimer <= 0f)
+            {
+                line.enabled = false;
+            }
         }
 
-        if (!Input.GetKey(KeyCode.Space))
-        {
-            line.enabled = false;
+        //
+        // Fire visual only once
+        //
+        if (!Input.GetKeyDown(
+                KeyCode.Space))
             return;
-        }
+
+        FireLaserVisual();
+    }
+
+    void FireLaserVisual()
+    {
+        if (DebrisTracker.SelectedEntity ==
+            Entity.Null)
+            return;
 
         var world =
             World.DefaultGameObjectInjectionWorld;
@@ -51,20 +68,16 @@ public class LaserBeam : MonoBehaviour
             world.EntityManager;
 
         if (!em.Exists(
-            DebrisTracker.SelectedEntity))
-        {
-            line.enabled = false;
+                DebrisTracker.SelectedEntity))
             return;
-        }
 
         var debrisTransform =
-            em.GetComponentData<LocalTransform>(
+            em.GetComponentData<
+                LocalTransform>(
                 DebrisTracker.SelectedEntity);
 
         Vector3 targetPosition =
             debrisTransform.Position;
-
-        line.enabled = true;
 
         line.SetPosition(
             0,
@@ -73,5 +86,9 @@ public class LaserBeam : MonoBehaviour
         line.SetPosition(
             1,
             targetPosition);
+
+        line.enabled = true;
+
+        laserTimer = 0.05f;
     }
 }

@@ -9,22 +9,30 @@ public class LockOnCamera : MonoBehaviour
 
     [Header("Camera")]
     public float followDistance = 12f;
-
     public float height = 3f;
 
-    [Header("Smoothing")]
+    [Header("Position Smoothing")]
     public float positionSmoothTime = 0.25f;
 
-    public float targetSmoothSpeed = 3f;
+    [Header("Target Smoothing")]
+    public float targetSmoothTime = 0.5f;
+
+    [Header("Rotation")]
+    public float rotationSpeed = 2f;
 
     private Vector3 cameraVelocity;
 
     private Vector3 smoothedTargetPosition;
+    private Vector3 targetVelocity;
 
-    private bool initialized;
+    private bool hasTargetPosition;
 
     void LateUpdate()
     {
+
+        DebrisTracker.TargetLocked = false;
+
+
         if (ship == null)
             return;
 
@@ -46,17 +54,27 @@ public class LockOnCamera : MonoBehaviour
                     ref cameraVelocity,
                     positionSmoothTime);
 
-            transform.LookAt(
-                ship.position +
-                ship.forward * 20f);
+            Quaternion desiredRotation =
+                Quaternion.LookRotation(
+                    ship.position +
+                    ship.forward * 20f -
+                    transform.position);
 
-            initialized = false;
+            transform.rotation =
+                Quaternion.Slerp(
+                    transform.rotation,
+                    desiredRotation,
+                    rotationSpeed *
+                    Time.deltaTime);
 
             return;
         }
 
         var world =
             World.DefaultGameObjectInjectionWorld;
+
+        if (world == null)
+            return;
 
         var em =
             world.EntityManager;
@@ -68,7 +86,7 @@ public class LockOnCamera : MonoBehaviour
         }
 
         //
-        // Actual target position
+        // Current target position
         //
         var debrisTransform =
             em.GetComponentData<LocalTransform>(
@@ -78,36 +96,36 @@ public class LockOnCamera : MonoBehaviour
             debrisTransform.Position;
 
         //
-        // First frame after target selection
+        // Initialize once
         //
-        if (!initialized)
+        if (!hasTargetPosition)
         {
             smoothedTargetPosition =
                 targetPosition;
 
-            initialized = true;
+            hasTargetPosition =
+                true;
         }
 
         //
-        // Smoothly track target
+        // Smooth target transitions
         //
         smoothedTargetPosition =
-            Vector3.Lerp(
+            Vector3.SmoothDamp(
                 smoothedTargetPosition,
                 targetPosition,
-                targetSmoothSpeed *
-                Time.deltaTime);
-
-        //
-        // Direction from ship to target
-        //
-        Vector3 shipToTarget =
-            (smoothedTargetPosition -
-             ship.position).normalized;
+                ref targetVelocity,
+                targetSmoothTime);
 
         //
         // Camera position
         //
+        Vector3 shipToTarget =
+            (
+                smoothedTargetPosition
+                - ship.position
+            ).normalized;
+
         Vector3 desiredPosition =
             smoothedTargetPosition
             - shipToTarget * followDistance
@@ -121,9 +139,36 @@ public class LockOnCamera : MonoBehaviour
                 positionSmoothTime);
 
         //
-        // Keep target centered
+        // Smooth camera rotation
         //
-        transform.LookAt(
-            smoothedTargetPosition);
+        Quaternion desiredRotation2 =
+            Quaternion.LookRotation(
+                smoothedTargetPosition
+                - transform.position);
+
+        transform.rotation =
+            Quaternion.Slerp(
+                transform.rotation,
+                desiredRotation2,
+                rotationSpeed *
+                Time.deltaTime);
+
+        Vector3 cameraForward = transform.forward;
+
+        Vector3 directionToTarget =
+            (
+                smoothedTargetPosition
+                - transform.position
+            ).normalized;
+
+        float alignment =
+            Vector3.Dot(
+                cameraForward,
+                directionToTarget);
+
+        DebrisTracker.TargetLocked =
+            alignment > 0.995f;
+
+
     }
 }

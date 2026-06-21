@@ -3,11 +3,45 @@ using UnityEngine;
 
 public class SalvageLaser : MonoBehaviour
 {
-    public float damagePerSecond = 50f;
+    public float damagePerShot = 25f;
+
+    public float targetAcquireDelay = 0.5f;
+
+    public float weaponLockDelay = 0.25f;
+
+    private float nextTargetAcquireTime = -1f;
+
+    private float weaponUnlockTime = 0f;
+
+    private Entity pendingIgnoredEntity;
 
     void Update()
     {
-        if (!Input.GetKey(KeyCode.Space))
+        //
+        // Delayed target acquisition
+        //
+        if (nextTargetAcquireTime > 0f &&
+            Time.time >= nextTargetAcquireTime)
+        {
+            DebrisSelectionHelper.SelectNearest(
+                transform.position,
+                transform.forward,
+                pendingIgnoredEntity);
+
+            nextTargetAcquireTime = -1f;
+        }
+
+        //
+        // Weapon temporarily disabled
+        //
+        if (Time.time < weaponUnlockTime)
+            return;
+
+        //
+        // Fire weapon
+        //
+        if (!Input.GetKeyDown(
+                KeyCode.Space))
             return;
 
         if (DebrisTracker.SelectedEntity ==
@@ -17,32 +51,43 @@ public class SalvageLaser : MonoBehaviour
         var world =
             World.DefaultGameObjectInjectionWorld;
 
+        if (world == null)
+            return;
+
         var em =
             world.EntityManager;
 
         if (!em.Exists(
-            DebrisTracker.SelectedEntity))
+                DebrisTracker.SelectedEntity))
             return;
 
         Entity target =
             DebrisTracker.SelectedEntity;
 
         if (!em.HasComponent<DebrisHealth>(
-            target))
+                target))
             return;
 
         DebrisHealth health =
             em.GetComponentData<DebrisHealth>(
                 target);
 
-        health.Value -= damagePerSecond * Time.deltaTime;
+        health.Value -=
+            damagePerShot;
 
-
-        // Set debris health and destroy if health <= 0
         em.SetComponentData(
             target,
             health);
 
+        Debug.Log(
+            "Hit Debris "
+            + DebrisTracker.SelectedId
+            + " Health = "
+            + health.Value);
+
+        //
+        // Destroy debris
+        //
         if (health.Value <= 0)
         {
             Entity destroyedTarget =
@@ -60,21 +105,23 @@ public class SalvageLaser : MonoBehaviour
             DebrisTracker.SelectedId =
                 -1;
 
-            DebrisSelectionHelper.SelectNearest(
-                    transform.position,
-                    transform.forward,
-                    destroyedTarget);
+            DebrisTracker.SelectedDistance =
+                0f;
 
-            //Debug.Log(
-            //    "Debris Destroyed");
+            pendingIgnoredEntity =
+                destroyedTarget;
+
+            nextTargetAcquireTime =
+                Time.time +
+                targetAcquireDelay;
+
+            weaponUnlockTime =
+                Time.time +
+                targetAcquireDelay +
+                weaponLockDelay;
+
+            Debug.Log(
+                "Debris Destroyed");
         }
-
-
-
-        Debug.Log(
-            "Hit Debris "
-            + DebrisTracker.SelectedId +
-            " Health = " +
-            health.Value);
     }
 }
